@@ -1,4 +1,4 @@
-﻿/* Labelling app (static, runs on GitHub Pages). No libraries, no external requests except the
+/* Labelling app (static, runs on GitHub Pages). No libraries, no external requests except the
    label store on api.github.com.
 
    Personal link:  <site>/#b=<bundle>&k=<key>
@@ -482,7 +482,7 @@
       help ? h('div', { class: 'help' }, help) : null, ...content);
 
     const parts = [
-      step(1, 'Is this article political?', 'Yes = mainly about government, parties, elections, parliament, protests with political demands, or a foreign state in Bangladeshi politics.',
+      step(1, 'Is this article political?', 'Yes = mainly about Bangladeshi politics: government, parties, elections, parliament, protests with political demands, or a foreign state acting in Bangladeshi politics. Politics of another country (e.g. UK news) with no Bangladeshi actor = No.',
         choiceButtons([{ v: 'yes', label: 'Yes', sub: 'হ্যাঁ' }, { v: 'no', label: 'No', sub: 'না' }], r.is_political,
           (v) => setField('is_political', v), 'big')),
       step(2, 'What type of article is it?', r.type_prefill ? 'Pre-filled guess: check it and change it if wrong.' : null,
@@ -490,9 +490,12 @@
           (v) => setField('article_type', v))),
     ];
     if (pol) {
-      parts.push(step(3, 'Is the government shown above right for this article?',
-        'Choose Incorrect only if "the government" in the article clearly means a different period. Then explain in Notes.',
-        choiceButtons([{ v: 'correct', label: 'Correct' }, { v: 'incorrect', label: 'Incorrect' }], r.incumbent_check,
+      parts.push(step(3, 'When the article talks about "the government", does it mean the ' + task.gov + '?',
+        'This is the government that ruled Bangladesh on the article’s date (shown above the title). Almost always: Correct. ' +
+        'Choose Incorrect only if the article is mainly about an earlier Bangladeshi government (e.g. a 2025 article about what the government did in 2019), ' +
+        'and write in Notes which government it means. Foreign governments are not asked here (see question 1).',
+        choiceButtons([{ v: 'correct', label: 'Correct', sub: 'yes, this government' },
+          { v: 'incorrect', label: 'Incorrect', sub: 'an earlier government' }], r.incumbent_check,
           (v) => setField('incumbent_check', v))));
       const rows = ACTORS.map((a) => {
         const v = r.stances[a.name];
@@ -580,9 +583,9 @@
   const HELP_HTML = [
     '<ol>',
     '<li>Read the whole article once.</li>',
-    '<li><b>Political?</b> Yes if it is mainly about government, parties, elections, parliament, political protests, or a foreign state in Bangladeshi politics.</li>',
+    '<li><b>Political?</b> Yes if it is mainly about <i>Bangladeshi</i> politics: government, parties, elections, parliament, political protests, or a foreign state acting in Bangladeshi politics. Another country’s politics with no Bangladeshi actor = No.</li>',
     '<li><b>Type:</b> check the pre-filled guess.</li>',
-    '<li><b>Government check:</b> usually Correct.</li>',
+    '<li><b>Government check (question 3):</b> does the article’s "government" mean the one shown above the title (who ruled on that date)? Almost always Correct. Incorrect only if it is mainly about an earlier Bangladeshi government; say which in Notes.</li>',
     '<li><b>Each actor:</b> judge the <i>article’s own voice</i>, not the people it quotes. Favor = the article makes the actor look better; Against = worse; Neutral = mentioned without judging; Not mentioned = absent.</li>',
     '<li>“The government” = whoever governed on the article’s date (shown at the top).</li>',
     '<li><b>Evidence:</b> for every Favor or Against, select 1–3 short passages and click “Add selected text”.</li>',
